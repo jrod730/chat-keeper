@@ -1,0 +1,6 @@
+{
+  "name": "chat-keeper",
+  "version": "0.3.0",
+  "description": "A sidebar of your chats, in groups. Tick a chat to keep its prompt cache warm on its own adjustable timer; unticked chats are never pinged.",
+  "types": "./types/index.d.ts"
+}

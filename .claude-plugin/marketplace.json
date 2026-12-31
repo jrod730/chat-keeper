@@ -1,0 +1,5 @@
+{
+  "name": "chat-keeper-mod",
+  "owner": { "name": "Local" },
+  "plugins": [{ "name": "chat-keeper", "source": "./chat-keeper" }]
+}
