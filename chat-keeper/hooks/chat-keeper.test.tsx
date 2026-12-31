@@ -55,8 +55,8 @@ test('row words, served check, app file and link', async () => {
 function world(on: any, store: Record<string, unknown> = {}) {
   const clock = mock.clock(on, { now: T0 })
   mock.store(on, { ...store })
-  mock.env(on, { LOCALAPPDATA: 'L' })
-  const w = { clock, pings: 0, dots: 0, closed: 0, notes: 0, submit: null as null | (() => Promise<unknown>), opened: [] as string[][], read: 200_000, expiresAt: T0 + 60 * MIN }
+  mock.env(on, { LOCALAPPDATA: 'L', SystemRoot: 'D:\\Win' })
+  const w = { clock, platform: 'windows', pings: 0, dots: 0, closed: 0, notes: 0, submit: null as null | (() => Promise<unknown>), opened: [] as string[][], read: 200_000, expiresAt: T0 + 60 * MIN }
   const file = (id: string, cli: string, title: string) => JSON.stringify({ sessionId: id, cliSessionId: cli, title, lastActivityAt: 1 })
   const dir = (name: string) => ({ name, kind: 'dir', size: 0, mtimeMs: 0, isLink: false })
   const tree: Record<string, unknown[]> = {
@@ -74,7 +74,7 @@ function world(on: any, store: Record<string, unknown> = {}) {
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   on('session.id', () => ({ value: 'cli-a' }))
   on('session.cwd', () => ({ value: 'C:\\work\\repo' }))
-  on('session.info', () => ({ value: { transcriptPath: '', platform: 'windows' } }))
+  on('session.info', () => ({ value: { transcriptPath: '', platform: w.platform } }))
   on('session.usage', () => ({
     value: {
       startedAt: T0, rateLimits: [], context: { tokens: 200_000, window: 1_000_000 },
@@ -238,7 +238,17 @@ test('a title opens that chat in the app', async ($, on) => {
   await w.clock.advance(5_000)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   await ui.press({ key: `open:${B}` })
-  expect(w.opened).toEqual([['rundll32', 'url.dll,FileProtocolHandler', `claude://claude.ai/epitaxy/${B}`]])
+  expect(w.opened).toEqual([['D:\\Win\\System32\\rundll32.exe', 'url.dll,FileProtocolHandler', `claude://claude.ai/epitaxy/${B}`]])
+  await ui.unmount()
+})
+test('on a Mac, a title opens through the system opener', async ($, on) => {
+  const w = world(on)
+  w.platform = 'macos'
+  await $.session.start(START)
+  await w.clock.advance(5_000)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: `open:${B}` })
+  expect(w.opened).toEqual([['/usr/bin/open', `claude://claude.ai/epitaxy/${B}`]])
   await ui.unmount()
 })
 

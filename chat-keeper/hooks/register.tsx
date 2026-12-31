@@ -231,9 +231,13 @@ async function editGroups($: EngineInterface, fn: (list: Group[]) => Group[]) {
   await refresh($)
 }
 
+/** Full paths, so a program of the same name in the project folder or on PATH is never run instead. */
 async function openChat($: EngineInterface, link: string) {
   const { platform } = await $.session.info()
-  const argv = platform === 'macos' ? ['open', link] : ['rundll32', 'url.dll,FileProtocolHandler', link]
+  const windows = (await $.env.get('SystemRoot')) || 'C:\\Windows'
+  const argv = platform === 'macos'
+    ? ['/usr/bin/open', link]
+    : [`${windows}\\System32\\rundll32.exe`, 'url.dll,FileProtocolHandler', link]
   await $.process.run(argv).catch(() => $.ui.toast('Chat Keeper: could not open that chat.'))
 }
 
